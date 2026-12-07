@@ -114,12 +114,12 @@ dl { margin: 0; }
     <div class="field">
       <label for="xc">Series capacitor reactance, X<sub>C</sub></label>
       <div class="row"><input id="xc" type="range" min="10" max="90" step="1" value="49"><output id="xcv" for="xc"></output></div>
-      <small>Higher X<sub>C</sub> means more series compensation. Line reactance X<sub>L</sub> is fixed at 100 Ω at 50 Hz.</small>
+      <small>Higher X<sub>C</sub> means more series compensation. Line reactance X<sub>L</sub> is fixed at 100 Ω at 50 Hz. The 10 to 90 Ω range covers 10% to 90% of X<sub>L</sub>, as in the IEEE benchmark studies.</small>
     </div>
     <div class="field">
       <label for="fm">Shaft torsional mode, f<sub>m</sub></label>
-      <div class="row"><input id="fm" type="range" min="5" max="45" step="0.5" value="15"><output id="fmv" for="fm"></output></div>
-      <small>The natural twisting frequency of the turbine-generator shaft.</small>
+      <div class="row"><input id="fm" type="range" min="10" max="45" step="0.5" value="15"><output id="fmv" for="fm"></output></div>
+      <small>The natural twisting frequency of the turbine-generator shaft. Published studies report typical torsional modes between 10 and 45 Hz.</small>
     </div>
     <div class="field">
       <label for="zg">Grid damping near resonance, ζ<sub>grid</sub></label>
@@ -179,6 +179,8 @@ dl { margin: 0; }
       <li>If f<sub>r</sub> hits a shaft mode, the grid feeds energy into the shaft. Each twist grows, and the shaft can fatigue and break.</li>
     </ol>
     <p class="small">Simplified teaching model with illustrative numbers. A real plant needs a full torsional study.</p>
+    <p class="small">Teaching choices, not from a standard: the 2 Hz and 5 Hz bands, the shaft damping of 0.02, and the grid damping values. No published damping figures were used here.</p>
+    <p class="small">Sources: Siemens PTI, SSR studies datasheet (shaft resonance typically between 10 and 45 Hz). IEEE Subsynchronous Resonance Working Group, benchmark study, IEEE Transactions on Power Apparatus and Systems, PAS-104, May 1985 (series compensation varied from 10% to 90% of X<sub>L</sub>).</p>
   </section>
 </main>
 
