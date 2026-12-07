@@ -1,0 +1,291 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Subsynchronous Resonance Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+/* Palette: near-black ground, one red accent, grey text. Layout: one column. Inputs, then live results, then the shaft-twist chart. */
+:root {
+  --bg: #0e0e0e;
+  --panel: #171717;
+  --panel-2: #1f1f1f;
+  --fg: #f4f4f4;
+  --muted: #a6a6a6;
+  --accent: #ff4d52;
+  --ok: #3cc17a;
+  --warn: #e7ae3c;
+  --line: #2e2e2e;
+  --grid: #262626;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f6f5f3;
+    --panel: #ffffff;
+    --panel-2: #f1f0ee;
+    --fg: #111111;
+    --muted: #5d5d5d;
+    --accent: #c4161c;
+    --ok: #1c7d4b;
+    --warn: #8a5f05;
+    --line: #dcdad6;
+    --grid: #e7e5e1;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f6f5f3;
+  --panel: #ffffff;
+  --panel-2: #f1f0ee;
+  --fg: #111111;
+  --muted: #5d5d5d;
+  --accent: #c4161c;
+  --ok: #1c7d4b;
+  --warn: #8a5f05;
+  --line: #dcdad6;
+  --grid: #e7e5e1;
+  color-scheme: light;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Inter, "Segoe UI", Calibri, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 40px;
+}
+.wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 16px; }
+.eyebrow { margin: 0 0 6px; color: var(--accent); font-weight: 700; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(26px, 5vw, 40px); line-height: 1.1; font-weight: 800; text-wrap: balance; }
+h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+.lede { margin: 10px 0 0; color: var(--muted); max-width: 62ch; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+.field { display: grid; gap: 4px; margin-bottom: 16px; }
+.field label { font-weight: 600; }
+.field small, .small { color: var(--muted); font-size: 13px; }
+.row { display: grid; grid-template-columns: 1fr 96px; gap: 12px; align-items: center; }
+output { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+input[type="range"] { width: 100%; accent-color: var(--accent); min-width: 0; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--panel-2); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+dl { margin: 0; }
+.kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.kv:last-child { border-bottom: 0; }
+.kv dt { color: var(--muted); min-width: 0; }
+.kv dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.verdict { margin: 14px 0 0; }
+.pill {
+  display: inline-block; padding: 6px 12px; border-radius: 999px;
+  font-weight: 700; font-size: 13px; border: 1px solid currentColor;
+  color: var(--c, var(--fg));
+}
+.pill.high { --c: var(--accent); }
+.pill.close { --c: var(--warn); }
+.pill.safe { --c: var(--ok); }
+.chart { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .zero { stroke: var(--muted); stroke-width: 1; }
+.chart .wave { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.chart .env { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.msg { margin: 12px 0 4px; font-weight: 600; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Team 12 · Technical lab</p>
+    <h1>Subsynchronous Resonance Lab</h1>
+    <p class="lede">Change the series capacitor, the shaft mode and the grid damping. See when the grid and the shaft start to feed each other.</p>
+  </header>
+
+  <section class="card">
+    <h2>1 · Set the system</h2>
+    <div class="field">
+      <label for="xc">Series capacitor reactance, X<sub>C</sub></label>
+      <div class="row"><input id="xc" type="range" min="10" max="90" step="1" value="49"><output id="xcv" for="xc"></output></div>
+      <small>Higher X<sub>C</sub> means more series compensation. Line reactance X<sub>L</sub> is fixed at 100 Ω at 50 Hz.</small>
+    </div>
+    <div class="field">
+      <label for="fm">Shaft torsional mode, f<sub>m</sub></label>
+      <div class="row"><input id="fm" type="range" min="5" max="45" step="0.5" value="15"><output id="fmv" for="fm"></output></div>
+      <small>The natural twisting frequency of the turbine-generator shaft.</small>
+    </div>
+    <div class="field">
+      <label for="zg">Grid damping near resonance, ζ<sub>grid</sub></label>
+      <div class="row"><input id="zg" type="range" min="-0.06" max="0.02" step="0.001" value="-0.04"><output id="zgv" for="zg"></output></div>
+      <small>Negative means the grid pushes energy into the shaft. It only counts when the grid and the shaft are within 5 Hz.</small>
+    </div>
+    <div class="presets">
+      <button type="button" data-p="risk">Risky case: X<sub>C</sub> = 49 Ω</button>
+      <button type="button" data-p="fix">Safe fix: X<sub>C</sub> = 25 Ω</button>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>2 · Electrical side</h2>
+      <dl>
+        <div class="kv"><dt>Capacitance, C</dt><dd id="r-c"></dd></div>
+        <div class="kv"><dt>Inductance, L (line + transformer)</dt><dd id="r-l"></dd></div>
+        <div class="kv"><dt>Electrical resonance, f<sub>e</sub></dt><dd id="r-fe"></dd></div>
+        <div class="kv"><dt>Frequency the shaft sees, f<sub>r</sub> = 50 − f<sub>e</sub></dt><dd id="r-fr"></dd></div>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>3 · Shaft side</h2>
+      <dl>
+        <div class="kv"><dt>Shaft mode, f<sub>m</sub></dt><dd id="r-fm"></dd></div>
+        <div class="kv"><dt>Gap, |f<sub>r</sub> − f<sub>m</sub>|</dt><dd id="r-gap"></dd></div>
+        <div class="kv"><dt>Net damping, ζ</dt><dd id="r-zn"></dd></div>
+        <div class="kv"><dt>Growth rate, g = −ζ · 2πf<sub>m</sub></dt><dd id="r-g"></dd></div>
+        <div class="kv"><dt>Twists per minute</dt><dd id="r-tw"></dd></div>
+      </dl>
+      <p class="verdict"><span id="r-status" class="pill"></span></p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>4 · What the shaft feels</h2>
+    <svg id="chart" class="chart" viewBox="0 0 640 220" role="img" aria-label="Shaft twist over 2 seconds">
+      <line class="grid" x1="24" y1="24" x2="616" y2="24"/>
+      <line class="grid" x1="24" y1="196" x2="616" y2="196"/>
+      <line class="zero" x1="24" y1="110" x2="616" y2="110"/>
+      <path id="env-up" class="env"/>
+      <path id="env-dn" class="env"/>
+      <path id="wave" class="wave"/>
+      <text x="24" y="214">0 s</text>
+      <text x="616" y="214" text-anchor="end">2 s</text>
+    </svg>
+    <p id="r-msg" class="msg" aria-live="polite"></p>
+    <p class="small">Shaft twist, scaled to fit the frame. Dashed lines show the envelope.</p>
+  </section>
+
+  <section class="card">
+    <h2>5 · How it works in three steps</h2>
+    <ol class="steps">
+      <li>The series capacitor and the line form an <strong>RLC circuit</strong> that resonates at f<sub>e</sub> = 50 × √(X<sub>C</sub> / X<sub>L</sub>).</li>
+      <li>The generator shaft sees the other side of that resonance: f<sub>r</sub> = 50 − f<sub>e</sub>.</li>
+      <li>If f<sub>r</sub> hits a shaft mode, the grid feeds energy into the shaft. Each twist grows, and the shaft can fatigue and break.</li>
+    </ol>
+    <p class="small">Simplified teaching model with illustrative numbers. A real plant needs a full torsional study.</p>
+  </section>
+</main>
+
+<script>
+const F0 = 50;        // system frequency (Hz)
+const XL = 100;       // line + transformer reactance at 50 Hz (Ω), fixed
+const Z_SHAFT = 0.02; // shaft's own positive damping
+
+const $ = id => document.getElementById(id);
+const f = (x, d = 1) => Number(x).toFixed(d);
+const signed = (x, d = 3) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
+
+function calc() {
+  const xc = Number($("xc").value);
+  const fm = Number($("fm").value);
+  const zg = Number($("zg").value);
+
+  const fe = F0 * Math.sqrt(xc / XL);       // electrical resonance (Hz)
+  const fr = F0 - fe;                        // complementary frequency the shaft sees (Hz)
+  const gap = Math.abs(fr - fm);             // distance to the shaft mode (Hz)
+  const C = 1e6 / (2 * Math.PI * F0 * xc);   // capacitance (µF)
+  const L = 1000 * XL / (2 * Math.PI * F0);  // inductance (mH)
+
+  const near = gap <= 5;                     // grid only adds energy when close
+  const zNet = Z_SHAFT + (near ? zg : 0);
+  const w = 2 * Math.PI * fm;
+  const g = -zNet * w;                       // growth rate (1/s), positive = grows
+  return { xc, fm, zg, fe, fr, gap, C, L, near, zNet, g };
+}
+
+function drawChart(g, fm) {
+  const T = 2, N = 1200, W = 640, H = 220, P = 24;
+  const w = 2 * Math.PI * fm;
+  const M = Math.max(1, Math.exp(g * T));    // scale so the frame fits
+  const x = t => P + (t / T) * (W - 2 * P);
+  const y = a => H / 2 - a * (H / 2 - P);
+  let wave = "", up = "", dn = "";
+  for (let i = 0; i <= N; i++) {
+    const t = T * i / N;
+    const A = Math.exp(g * t) / M;
+    const px = x(t).toFixed(1);
+    const cmd = i ? "L" : "M";
+    wave += cmd + px + " " + y(A * Math.sin(w * t)).toFixed(1) + " ";
+    up += cmd + px + " " + y(A).toFixed(1) + " ";
+    dn += cmd + px + " " + y(-A).toFixed(1) + " ";
+  }
+  $("wave").setAttribute("d", wave);
+  $("env-up").setAttribute("d", up);
+  $("env-dn").setAttribute("d", dn);
+}
+
+function update() {
+  const s = calc();
+  $("xcv").textContent = s.xc + " Ω";
+  $("fmv").textContent = f(s.fm) + " Hz";
+  $("zgv").textContent = signed(s.zg);
+
+  $("r-c").textContent = f(s.C) + " µF";
+  $("r-l").textContent = f(s.L, 0) + " mH";
+  $("r-fe").textContent = f(s.fe) + " Hz";
+  $("r-fr").textContent = f(s.fr) + " Hz";
+
+  $("r-fm").textContent = f(s.fm) + " Hz";
+  $("r-gap").textContent = f(s.gap) + " Hz";
+  $("r-zn").textContent = signed(s.zNet) + (s.near ? "" : " (grid not counted)");
+  $("r-g").textContent = signed(s.g, 2) + " per s";
+  $("r-tw").textContent = Math.round(s.fm * 60) + " / min";
+
+  const pill = $("r-status");
+  if (s.gap <= 2) {
+    pill.className = "pill high";
+    pill.textContent = "HIGH RISK: SSR likely";
+  } else if (s.gap <= 5) {
+    pill.className = "pill close";
+    pill.textContent = "CLOSE: run a full study";
+  } else {
+    pill.className = "pill safe";
+    pill.textContent = "SAFE: good margin";
+  }
+
+  const msg = $("r-msg");
+  if (s.g > 0.01) {
+    msg.textContent = "The shaft twist GROWS. Amplitude doubles every " + f(Math.log(2) / s.g, 2) + " s.";
+  } else if (s.g < -0.01) {
+    msg.textContent = "The shaft twist DIES OUT. Amplitude halves every " + f(Math.log(2) / -s.g, 2) + " s.";
+  } else {
+    msg.textContent = "No growth and no decay.";
+  }
+
+  drawChart(s.g, s.fm);
+}
+
+const presets = {
+  risk: { xc: 49, fm: 15, zg: -0.04 },
+  fix:  { xc: 25, fm: 15, zg: -0.04 }
+};
+document.querySelectorAll("[data-p]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const p = presets[btn.dataset.p];
+    $("xc").value = p.xc;
+    $("fm").value = p.fm;
+    $("zg").value = p.zg;
+    update();
+  });
+});
+["xc", "fm", "zg"].forEach(id => $(id).addEventListener("input", update));
+update();
+</script>
+
+</body></html>
